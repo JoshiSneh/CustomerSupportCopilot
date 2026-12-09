@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "customer-support-copilot"
+version = "1.0.0"
+description = "Production-ready support copilot built with FastAPI, HTML, CSS, and AI agents."
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.34,<1",
+    "deepagents>=0.7.26",
+    "langchain-aws>=1.0",
+    "langchain-groq>=1.0,<2",
+    "langgraph-checkpoint-sqlite>=3.0.1",
+    "faiss-cpu>=1.14",
+    "numpy>=1.26,<3",
+    "pydantic-settings>=2.7",
+    "python-dotenv>=1.0",
+    "httpx>=0.28",
+    "requests>=2.32",
+    "langsmith>=0.3"
+]
+
+[project.optional-dependencies]
+scripts = [
+    "pandas>=2.2",
+    "pymupdf>=1.25",
+    "pymupdf4llm>=0.0.17"
+]
+dev = [
+    "pytest>=8.3",
+    "black>=24.0",
+    "ruff>=0.1"
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

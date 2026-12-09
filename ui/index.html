@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" id="theme-color-meta" content="#ffffff">
+    <meta name="description" content="Customer Support Resolution Copilot">
+    <link rel="icon" type="image/svg+xml" href="/ui/favicon.svg">
+    <title>Support Resolution Copilot</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("support-copilot-theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = savedTheme === "dark" || savedTheme === "light"
+          ? savedTheme
+          : prefersDark ? "dark" : "light";
+      } catch (_) {
+        document.documentElement.dataset.theme = "light";
+      }
+      document.getElementById("theme-color-meta").content =
+        document.documentElement.dataset.theme === "dark" ? "#000000" : "#ffffff";
+    </script>
+    <link rel="stylesheet" href="/ui/styles.css">
+    <script src="/ui/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Conversations and preferences">
+        <a class="brand" href="/" aria-label="Support Resolution Copilot home">
+          <span class="brand-mark" aria-hidden="true">SC</span>
+          <span class="brand-copy">
+            <span class="brand-name">Support Copilot</span>
+            <span class="brand-caption">Customer Support Workspace</span>
+          </span>
+        </a>
+
+        <button class="new-chat-button" id="new-chat" type="button">
+          <span aria-hidden="true">＋</span>
+          New conversation
+        </button>
+
+        <section class="conversation-section" aria-labelledby="recent-heading">
+          <div class="section-heading-row">
+            <h2 class="section-heading" id="recent-heading">Recent conversations</h2>
+            <span class="section-count" id="conversation-count">0</span>
+          </div>
+          <label class="visually-hidden" for="conversation-search">Search recent conversations</label>
+          <input
+            class="search-input"
+            id="conversation-search"
+            type="search"
+            placeholder="Search conversations"
+            autocomplete="off"
+          >
+          <div class="conversation-list" id="conversation-list" aria-live="polite"></div>
+        </section>
+
+        <div class="sidebar-footer">
+          <label class="preference-label" for="response-style">Response style</label>
+          <select class="preference-select" id="response-style">
+            <option value="clear and concise">Clear and Concise</option>
+            <option value="step by step">Step by Step</option>
+            <option value="more technical">More Technical</option>
+          </select>
+          <p class="sidebar-note">Answers are grounded in manuals and support history.</p>
+        </div>
+      </aside>
+
+      <main class="chat-panel">
+        <header class="chat-header">
+          <button
+            class="mobile-menu-button"
+            id="mobile-menu"
+            type="button"
+            aria-label="Open conversations"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div class="header-title-wrap">
+            <span class="assistant-mark" aria-hidden="true">AI</span>
+            <div class="header-copy">
+              <h1 id="conversation-title">Support Resolution Copilot</h1>
+              <p class="header-status"><span class="status-dot" aria-hidden="true"></span> Ready to help</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <span class="workspace-label">Support Workspace</span>
+            <button
+              class="theme-toggle"
+              id="theme-toggle"
+              type="button"
+              aria-label="Switch to dark mode"
+              aria-pressed="false"
+              title="Switch to dark mode"
+            >
+              <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="theme-moon" d="M20.2 15.2A8.4 8.4 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" />
+                <g class="theme-sun">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                </g>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="notice" id="notice" role="alert" hidden></div>
+
+        <section class="message-region" id="message-region" aria-label="Conversation">
+          <div class="messages" id="messages" aria-live="off"></div>
+          <div class="typing-status" id="typing-status" role="status" aria-live="polite" hidden>
+            <span class="typing-label" id="typing-label">Assistant is thinking</span>
+            <span class="typing-dots" id="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+        </section>
+
+        <footer class="composer-area">
+          <form class="composer" id="composer">
+            <label class="visually-hidden" for="message-input">Describe the customer's issue or ask a question</label>
+            <textarea
+              id="message-input"
+              name="message"
+              rows="1"
+              maxlength="8000"
+              placeholder="Describe the customer's issue or ask about the ASR 903 manual"
+              required
+            ></textarea>
+            <button class="send-button" id="send-button" type="submit" aria-label="Send message" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+          </form>
+          <p class="composer-hint">Enter to send <span aria-hidden="true">·</span> Shift + Enter for a new line</p>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="confirm-dialog" id="delete-dialog" aria-labelledby="delete-title">
+      <form method="dialog" class="dialog-content">
+        <h2 id="delete-title">Delete conversation?</h2>
+        <p id="delete-description">This will permanently delete this conversation and its saved details.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel">Cancel</button>
+          <button class="danger-button" id="confirm-delete" type="button">Delete conversation</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
